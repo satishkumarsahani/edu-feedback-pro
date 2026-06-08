@@ -1,5 +1,5 @@
 {
-  "name": "feerbak-system",
+  "name": "feedback-system",
   "version": "1.0.0",
   "scripts": {
     "install:all": "npm install --prefix backend && npm install --prefix frontend",
