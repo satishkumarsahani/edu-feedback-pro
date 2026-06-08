@@ -1,0 +1,33 @@
+# School Student Feedback Management System (Advanced Version) - PRD Summary
+
+## User Roles
+1. Principal (Super Admin)
+2. HOD (Department Head)
+3. Teacher
+4. Student
+
+## Core Modules
+### 1. Principal Dashboard & Analytics
+- High-level KPIs: Total Students, Teachers, Departments, Feedback Stats.
+- Analytics: Department-wise and Teacher-wise performance, school overview.
+- Reports: School performance, rankings, participation.
+
+### 2. Management & Bulk Operations
+- **Student/Teacher/Dept/Subject Management**: Full CRUD operations.
+- **Bulk Actions**: Import/Export (Excel, PDF, CSV), Bulk Update/Delete, Bulk Class/Section changes.
+- **Import Features**: Template downloads, error validation, duplicate detection, preview.
+
+### 3. HOD & Teacher Panels
+- **HOD**: Manage department teachers, view department-specific analytics and reports.
+- **Teacher**: Personal feedback summary, ratings, anonymous suggestions, performance trends.
+
+### 4. Student Feedback Flow
+- Login: Roll No + DOB.
+- Functionality: View assigned teachers, submit feedback, track history.
+
+### 5. System Features
+- Security: RBAC, JWT, Audit Logs.
+- Notifications: Email/SMS alerts.
+- Database: Manual/Auto backups, Restore functionality.
+- Tech Stack: React, Tailwind, Node.js, MySQL, Chart.js.
+- UX: Dark Mode, Mobile Responsive, Activity Logs.

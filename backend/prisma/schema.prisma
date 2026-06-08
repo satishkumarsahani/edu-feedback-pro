@@ -1,0 +1,221 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PRINCIPAL
+  HOD
+  TEACHER
+  STUDENT
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  role      Role
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isActive  Boolean  @default(true)
+
+  // Relations
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  // If user is a HOD
+  headedDepartment Department? @relation("DepartmentHOD")
+
+  // If user is a Teacher
+  teacherSubjects  TeacherSubject[]
+  feedbackReceived FeedbackSubmission[]
+}
+
+model Student {
+  id         Int      @id @default(autoincrement())
+  rollNumber String   @unique
+  dob        DateTime
+  name       String
+  class      String
+  section    String
+  mobileNo   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  isActive   Boolean  @default(true)
+
+  // Relations
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  feedbackSubmissions     FeedbackSubmission[]
+  EventFeedbackSubmission EventFeedbackSubmission[]
+}
+
+model Department {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // HOD relation
+  hodId Int?  @unique
+  hod   User? @relation("DepartmentHOD", fields: [hodId], references: [id])
+
+  // All teachers in the department
+  teachers User[]
+
+  // All students in the department
+  students Student[]
+
+  // All subjects in the department
+  subjects Subject[]
+}
+
+model Course {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  semesters Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subject {
+  id        Int      @id @default(autoincrement())
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  teacherSubjects TeacherSubject[]
+}
+
+model TeacherSubject {
+  id        Int     @id @default(autoincrement())
+  teacherId Int
+  teacher   User    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subjectId Int
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  class     String
+  section   String
+
+  @@unique([teacherId, subjectId, class, section])
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+}
+
+model FeedbackSession {
+  id           Int           @id @default(autoincrement())
+  academicYear String
+  startDate    DateTime
+  endDate      DateTime
+  status       SessionStatus @default(CLOSED)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  submissions             FeedbackSubmission[]
+  EventFeedbackSubmission EventFeedbackSubmission[]
+}
+
+enum QuestionType {
+  RATING
+  YES_NO
+  TEXT
+}
+
+enum QuestionCategory {
+  TEACHER
+  EVENT
+}
+
+model FeedbackQuestion {
+  id          Int              @id @default(autoincrement())
+  text        String
+  type        QuestionType     @default(RATING)
+  category    QuestionCategory @default(TEACHER)
+  isMandatory Boolean          @default(true)
+  order       Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  responses             FeedbackResponse[]
+  EventFeedbackResponse EventFeedbackResponse[]
+}
+
+model FeedbackSubmission {
+  id        Int             @id @default(autoincrement())
+  sessionId Int
+  session   FeedbackSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId Int
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacherId Int
+  teacher   User            @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  bestThing    String?  @db.Text
+  improvements String?  @db.Text
+  additional   String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  responses FeedbackResponse[]
+
+  @@unique([sessionId, studentId, teacherId])
+}
+
+model FeedbackResponse {
+  id           Int                @id @default(autoincrement())
+  submissionId Int
+  submission   FeedbackSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  questionId Int
+  question   FeedbackQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  rating    Int? // 1 to 5 (or 1/5 for yes/no)
+  textValue String? @db.Text
+
+  @@unique([submissionId, questionId])
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  action    String
+  userId    Int?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+}
+
+model EventFeedbackSubmission {
+  id        Int             @id @default(autoincrement())
+  sessionId Int
+  session   FeedbackSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  studentId Int
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now())
+
+  responses EventFeedbackResponse[]
+
+  @@unique([sessionId, studentId])
+}
+
+model EventFeedbackResponse {
+  id           Int                     @id @default(autoincrement())
+  submissionId Int
+  submission   EventFeedbackSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  questionId Int
+  question   FeedbackQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  rating    Int?
+  textValue String? @db.Text
+
+  @@unique([submissionId, questionId])
+}
